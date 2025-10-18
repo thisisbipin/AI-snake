@@ -1,6 +1,5 @@
 import pygame
-
-from constants import BLACK, DOWN, GRAY, GREEN, GRID_SIZE, LEFT, RED, RIGHT, UP, WHITE, WINDOW_HEIGHT, WINDOW_WIDTH
+from constants import BLACK, DOWN, GREEN, GRID_SIZE, LEFT, RED, RIGHT, UP, WHITE, WINDOW_HEIGHT, WINDOW_WIDTH
 from food import Food
 from snake import Snake
 
@@ -16,15 +15,16 @@ class Game:
         self.score = 0
         self.game_over = False
         self.font = pygame.font.Font(None, 36)
+        self.auto_mode = False
 
     counter = 0
 
     def handle_events(self):
         self.counter += 1
-        if self.counter % 10 == 0:
+        if self.counter % 4 == 0 and self.auto_mode:
             # automated direction change for testing
             directions = [RIGHT, DOWN, LEFT, UP]
-            self.snake.change_direction(directions[(self.counter // 10) % 4])
+            self.snake.change_direction(directions[(self.counter // 4) % 4])
             print(self.counter)
 
         for event in pygame.event.get():
@@ -45,6 +45,8 @@ class Game:
                         self.snake.change_direction(LEFT)
                     elif event.key == pygame.K_RIGHT:
                         self.snake.change_direction(RIGHT)
+                    elif event.key == pygame.K_a:
+                        self.auto_mode = not self.auto_mode
         return True
 
     def reset_game(self):
@@ -68,10 +70,10 @@ class Game:
     def draw(self):
         self.screen.fill(BLACK)
 
-        for x in range(0, WINDOW_WIDTH, GRID_SIZE):
-            pygame.draw.line(self.screen, GRAY, (x, 0), (x, WINDOW_HEIGHT))
-        for y in range(0, WINDOW_HEIGHT, GRID_SIZE):
-            pygame.draw.line(self.screen, GRAY, (0, y), (WINDOW_WIDTH, y))
+        # for x in range(0, WINDOW_WIDTH, GRID_SIZE):
+        #     pygame.draw.line(self.screen, GRAY, (x, 0), (x, WINDOW_HEIGHT))
+        # for y in range(0, WINDOW_HEIGHT, GRID_SIZE):
+        #     pygame.draw.line(self.screen, GRAY, (0, y), (WINDOW_WIDTH, y))
 
         for i in range(len(self.snake.body)):
             prev_segment = self.snake.body[i - 1] if i > 0 else None
@@ -132,6 +134,9 @@ class Game:
         score_text = self.font.render(f"Score: {self.score}", True, WHITE)
         self.screen.blit(score_text, (10, 10))
 
+        auto_mode_text = self.font.render(f"Auto Mode: {'On' if self.auto_mode else 'Off'}", True, WHITE)
+        self.screen.blit(auto_mode_text, (10, 30))
+
         if self.game_over:
             game_over_text = self.font.render("GAME OVER", True, WHITE)
             restart_text = self.font.render("Press SPACE to restart", True, WHITE)
@@ -148,6 +153,6 @@ class Game:
             running = self.handle_events()
             self.update()
             self.draw()
-            self.clock.tick(10)
+            self.clock.tick(5)
 
         pygame.quit()
