@@ -1,5 +1,19 @@
 import pygame
-from constants import BLACK, DOWN, GREEN, GRID_SIZE, LEFT, RED, RIGHT, UP, WHITE, WINDOW_HEIGHT, WINDOW_WIDTH
+from algorithms.hamiltonian_cycle import get_grid_gradient
+from constants import (
+    BLACK,
+    DOWN,
+    GREEN,
+    GRID_SIZE,
+    GRID_WIDTH,
+    LEFT,
+    RED,
+    RIGHT,
+    UP,
+    WHITE,
+    WINDOW_HEIGHT,
+    WINDOW_WIDTH,
+)
 from food import Food
 from snake import Snake
 
@@ -15,18 +29,24 @@ class Game:
         self.score = 0
         self.game_over = False
         self.font = pygame.font.Font(None, 36)
-        self.auto_mode = False
+        self.auto_mode = True
+        self.grad = None
+        self.won = False
 
     counter = 0
 
+    def automated_move(self):
+        if self.grad is None:
+            self.grad = get_grid_gradient(GRID_WIDTH)
+            print(self.grad)
+        head_x, head_y = self.snake.body[0]
+        if self.grad[head_y][head_x] != -1:
+            self.snake.change_direction(self.grad[head_y][head_x])
+
     def handle_events(self):
         self.counter += 1
-        if self.counter % 4 == 0 and self.auto_mode:
-            # automated direction change for testing
-            directions = [RIGHT, DOWN, LEFT, UP]
-            self.snake.change_direction(directions[(self.counter // 4) % 4])
-            print(self.counter)
-
+        if self.auto_mode:
+            self.automated_move()
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return False
@@ -65,6 +85,9 @@ class Game:
             if self.snake.body[0] == self.food.position:
                 self.snake.eat()
                 self.food.respawn(self.snake)
+                if self.food.position is None:
+                    self.food.position = (-1, -1)
+                    self.won = True
                 self.score += 10
 
     def draw(self):
@@ -145,6 +168,10 @@ class Game:
             self.screen.blit(game_over_text, text_rect)
             self.screen.blit(restart_text, restart_rect)
 
+        if self.won:
+            win_text = self.font.render("YOU WIN!", True, WHITE)
+            text_rect = win_text.get_rect(center=(WINDOW_WIDTH // 2, WINDOW_HEIGHT // 2))
+            self.screen.blit(win_text, text_rect)
         pygame.display.flip()
 
     def run(self):
@@ -153,6 +180,6 @@ class Game:
             running = self.handle_events()
             self.update()
             self.draw()
-            self.clock.tick(5)
+            self.clock.tick(40)
 
         pygame.quit()
